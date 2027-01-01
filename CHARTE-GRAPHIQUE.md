@@ -48,6 +48,7 @@ Trois appareils reliés : un triangle de liaisons et trois nœuds. Le nœud du h
 |---|---|---|---|
 | **Couleur principale** (portail : `--app`) | `#1c3268` bleu marine | `#9db4f2` | `--accent`, `--tile` |
 | **Bande des cartes du portail** (bleu marine) | `#1c3268` | `#3f62b8` | portail : `--app-bande` |
+| Objet sélectionné sur le schéma | `#0a66ff` | `#5cb0ff` | `--choix` |
 | Fond | `#f4f6fb` | `#0f1729` | `--paper` |
 | Surface (panneaux) | `#ffffff` | `#151f35` | `--surface` |
 | Texte | `#14213d` | `#e6ecf8` | `--ink` |

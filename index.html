@@ -15,7 +15,7 @@
   --paper:#f4f6fb; --grid:#dde3ee;
   --ink:#14213d; --ink-2:#2b3d66; --ink-3:#4a5b82;
   --surface:#ffffff; --surface-2:#eef1f7; --line:#d5dbe8;
-  --accent:#1c3268; --accent-soft:#e2e7f3; --on-accent:#ffffff;
+  --choix:#0a66ff; --accent:#1c3268; --accent-soft:#e2e7f3; --on-accent:#ffffff;
   --ok:#178a4c; --err:#d23b3b; --warn:#d98a00;
   --arp:#d98a00; --icmp:#2c7be5; --http:#178a4c; --bad:#d23b3b;
   --wire:#5f6b88;--dhcp:#7a4fd6;--dns:#0e8a8a;--msg:#c2410c;--data:#be185d;
@@ -30,7 +30,7 @@
   --paper:#0f1729; --grid:#1c2742;
   --ink:#e6ecf8; --ink-2:#a3b0cc; --ink-3:#6c7a99;
   --surface:#151f35; --surface-2:#1c2843; --line:#2a3858;
-  --accent:#9db4f2; --accent-soft:#243560; --on-accent:#0c1430;
+  --choix:#5cb0ff; --accent:#9db4f2; --accent-soft:#243560; --on-accent:#0c1430;
   --ok:#4cc584; --err:#ff6f6f; --warn:#f0b03a;
   --arp:#f0b03a; --icmp:#5aa2ff; --http:#4cc584; --bad:#ff6f6f;
   --wire:#8a97b6;--dhcp:#b59cff;--dns:#4fd1d1;--msg:#ff9f5a;--data:#f472b6;
@@ -43,7 +43,7 @@
   --paper:#0f1729; --grid:#1c2742;
   --ink:#e6ecf8; --ink-2:#a3b0cc; --ink-3:#6c7a99;
   --surface:#151f35; --surface-2:#1c2843; --line:#2a3858;
-  --accent:#9db4f2; --accent-soft:#243560; --on-accent:#0c1430;
+  --choix:#5cb0ff; --accent:#9db4f2; --accent-soft:#243560; --on-accent:#0c1430;
   --ok:#4cc584; --err:#ff6f6f; --warn:#f0b03a;
   --arp:#f0b03a; --icmp:#5aa2ff; --http:#4cc584; --bad:#ff6f6f;
   --wire:#8a97b6;--dhcp:#b59cff;--dns:#4fd1d1;--msg:#ff9f5a;--data:#f472b6;
@@ -482,8 +482,12 @@ table.ft{width:100%;border-collapse:collapse;font-size:12.5px}
 .hitbox{fill:transparent}
 .tile{fill:transparent;stroke:transparent;stroke-width:1.5;transition:fill .3s,stroke .3s}
 .app.sim .dev:hover .tile{fill:color-mix(in srgb,var(--ok) 14%,transparent);stroke:color-mix(in srgb,var(--ok) 55%,transparent)}
-.dev.sel .tile,.dev.pend .tile{fill:color-mix(in srgb,var(--accent) 16%,transparent);stroke:var(--accent);stroke-width:2}
 .dev:hover .tile{fill:color-mix(in srgb,var(--tile) 7%,transparent);stroke:color-mix(in srgb,var(--tile) 55%,transparent)}
+/* Sélection : couleur --choix, traits épaissis quand on dézoome (--lf), nom sur étiquette pleine ; .lie = ce que touche la sélection */
+.dev.lie .tile{fill:color-mix(in srgb,var(--choix) 10%,transparent);stroke:var(--choix);stroke-width:calc(2px*var(--lf,1));stroke-dasharray:6 5}
+.dev.sel .tile,.dev.pend .tile,.app.sim .dev.sel .tile{fill:color-mix(in srgb,var(--choix) 26%,transparent);stroke:var(--choix);stroke-width:calc(3.5px*var(--lf,1));stroke-linejoin:round}
+.dev.sel .dname,.dev.pend .dname{fill:var(--paper);stroke:var(--choix);stroke-width:8px}
+.dev.sel .dip{fill:var(--ink);font-weight:700}
 .dev use{filter:drop-shadow(0 3px 3px rgba(20,33,61,.18))}
 .dname{font-family:var(--f-body);font-weight:700;font-size:13px;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
 .dip{font-family:var(--f-mono);font-size:11.5px;fill:var(--ink-2);text-anchor:middle;paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
@@ -500,14 +504,20 @@ table.ft{width:100%;border-collapse:collapse;font-size:12.5px}
 .cab.wifi .wire{stroke-dasharray:1 7;stroke-width:3.5}
 .cab .hit{stroke:transparent;stroke-width:18;stroke-linecap:round}
 .cab{cursor:pointer}
-.cab.sel .wire{stroke:var(--accent);stroke-width:4.5}
+.cab .fond{display:none;stroke:color-mix(in srgb,var(--choix) 32%,var(--paper));stroke-width:calc(15px*var(--lf,1));stroke-linecap:round}
+.cab.sel .fond{display:inline}
+.cab.sel .wire{stroke:var(--choix);stroke-width:calc(6px*var(--lf,1))}
+.cab.lie .wire{stroke:var(--choix);stroke-width:calc(4px*var(--lf,1))}
+.cab.wifi.sel .wire,.cab.wifi.lie .wire{stroke-dasharray:1 calc(11px*var(--lf,1))}
+.cab.sel .ptag rect,.cab.lie .ptag rect{stroke:var(--choix);stroke-width:2}
 .wire.busy{stroke-width:5.5}
 .ptag rect{fill:var(--surface);stroke:var(--wire);stroke-width:1.2}
 .ptag text{font-family:var(--f-mono);font-weight:600;font-size:10.5px;fill:var(--ink-2);text-anchor:middle}
 .ptag .psub{font-size:10px;fill:var(--accent);paint-order:stroke;stroke:var(--paper);stroke-width:3.5px;stroke-linejoin:round}
 .zbody{fill:color-mix(in srgb,var(--zc) 6%,var(--paper));stroke:color-mix(in srgb,var(--zc) 55%,transparent);stroke-width:2}
 .zslab{fill:color-mix(in srgb,var(--zc) 30%,var(--paper))}
-.zone.sel .zbody{stroke-width:3;stroke:var(--zc);fill:color-mix(in srgb,var(--zc) 10%,var(--paper))}
+.zone.sel .zbody{stroke-width:calc(4px*var(--lf,1));stroke:var(--choix);fill:color-mix(in srgb,var(--zc) 12%,var(--paper))}
+.zone.sel .ztab rect{stroke:var(--choix);stroke-width:3}
 .ztab{cursor:move}
 .ztab rect{fill:var(--zc)}
 .ztab text{font-family:var(--f-disp);font-weight:800;font-size:14px;fill:var(--paper)}
@@ -1296,7 +1306,7 @@ table.mt{width:100%;border-collapse:collapse;font-size:12px}
         <label class="mrow lv1"><input type="checkbox" id="gridChk" checked><span>Grille isométrique</span></label><label class="mrow"><input type="checkbox" id="profChk"><span>Affichage enseignant : compétences visées</span></label>
         <label class="mrow lv1"><input type="checkbox" id="snapChk" checked><span>Aimanter les appareils à la grille</span></label>
         <div class="mh">Simulation</div>
-        <label class="mrow speedrow" for="speed"><span>Vitesse</span><input type="range" id="speed" min="0.25" max="4" step="0.25" value="1"><output id="speedOut">×1</output></label>
+        <label class="mrow speedrow" for="speed"><span>Vitesse</span><input type="range" id="speed" min="0.25" max="4" step="0.25" value="2"><output id="speedOut">×2</output></label>
         <button class="btn small lv1" id="bReset" type="button" title="Vide les tables ARP des appareils et les tables MAC des switchs">Vider les tables ARP et MAC</button>
         <label class="mrow lv1"><input type="checkbox" id="seeChk" checked><span>Transparence pendant les échanges<small>Les panneaux et les fenêtres deviennent transparents quand des trames circulent</small></span></label>
         <div class="mh lv1">Thème</div>
@@ -1576,7 +1586,7 @@ function zoneInfo(z){
 const svg=$('#cv'),world=$('#world'),gZones=$('#gZones'),gCables=$('#gCables'),gDevices=$('#gDevices'),gPackets=$('#gPackets'),gFx=$('#gFx'),gTemp=$('#gTemp');
 let LF=1;
 function applyView(){world.setAttribute('transform',`translate(${view.x},${view.y}) scale(${view.k})`);$('#zVal').textContent=Math.round(view.k*100)+' %';
-  const f=Math.round(clamp(1.1/view.k,1,2.6)*20)/20;if(f!==LF){LF=f;renderZones();renderDevices();}}
+  const f=Math.round(clamp(1.1/view.k,1,2.6)*20)/20;if(f!==LF){LF=f;world.style.setProperty('--lf',LF);renderZones();renderDevices();}}
 function toWorld(e){const r=svg.getBoundingClientRect();return {x:(e.clientX-r.left-view.x)/view.k,y:(e.clientY-r.top-view.y)/view.k};}
 function render(){renderZones();renderCables();renderDevices();}
 function devIpLabel(d){
@@ -1584,14 +1594,19 @@ function devIpLabel(d){
   if(!(d.ip||'').trim())return 'sans adresse IP';
   const m=ip2n(d.mask);return hostMaskOk(m)&&lv()>1?`${d.ip.trim()}/${prefix(m)}`:d.ip.trim();
 }
+/* Ce que touche la sélection : le câble choisi montre ses deux appareils, l’appareil choisi montre ses câbles. */
+function appareilLie(d){if(!sel||sel.kind!=='cable')return false;const c=C(sel.id);return !!c&&(c.a.d===d.id||c.b.d===d.id);}
+function cableLie(c){return !!sel&&sel.kind==='dev'&&(c.a.d===sel.id||c.b.d===sel.id);}
+/* En simulation, l’appareil « choisi » est celui dont l’écran est ouvert. */
+function marquerOuverts(){if(mode==='sim')$$('#gDevices .dev').forEach(g=>g.classList.toggle('sel',WINS.has(+g.dataset.dev)));}
 function renderDevices(){
   gDevices.innerHTML=S.devices.map(d=>{
-    const isSel=(sel&&sel.kind==='dev'&&sel.id===d.id)||groupe.has(d.id),pend=pendingCable===d.id;
+    const isSel=(sel&&sel.kind==='dev'&&sel.id===d.id)||groupe.has(d.id)||(mode==='sim'&&WINS.has(d.id)),pend=pendingCable===d.id;
     const issues=(mode==='design'&&S.help)?diag(d):[];
     const ipl=devIpLabel(d);
     const srv=(d.web&&d.web.on)||(d.sensor&&d.sensor.on);
     const last=mode==='sim'?((RT[d.id]&&RT[d.id].last)||'idle'):'';
-    return `<g class="dev t-${d.type}${isSel?' sel':''}${pend?' pend':''}" data-dev="${d.id}" transform="translate(${d.x},${d.y})">
+    return `<g class="dev t-${d.type}${isSel?' sel':appareilLie(d)?' lie':''}${pend?' pend':''}" data-dev="${d.id}" transform="translate(${d.x},${d.y})">
 <path class="hitbox" d="M-55.4256 22L0 -10L55.4256 22L0 54Z"/>
 <path class="tile" d="M-55.4256 22L0 -10L55.4256 22L0 54Z"/>
 <circle class="halo" id="halo-${d.id}" r="40"/>
@@ -1621,7 +1636,7 @@ function renderCables(){
     const A=ancre(A0),B=ancre(B0);
     const wifi=estWifi(c),isSel=sel&&sel.kind==='cable'&&sel.id===c.id;
     const co=`x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"`;
-    return `<g class="cab${wifi?' wifi':''}${isSel?' sel':''}" data-cable="${c.id}"><line class="hit" ${co}/><line class="wire" id="cab-${c.id}" ${co}/>${portTag(A,c.a.p,B)}${portTag(B,c.b.p,A)}</g>`;
+    return `<g class="cab${wifi?' wifi':''}${isSel?' sel':cableLie(c)?' lie':''}" data-cable="${c.id}"><line class="hit" ${co}/><line class="fond" ${co}/><line class="wire" id="cab-${c.id}" ${co}/>${portTag(A,c.a.p,B)}${portTag(B,c.b.p,A)}</g>`;
   }).join('');
 }
 function renderZones(){
@@ -2127,7 +2142,8 @@ let RT={};          // état d'exécution par appareil (tables ARP, MAC, applis)
 let packets=[];     // trames en vol
 let LOG=[],logN=0,UID=0;
 const HOP=.7,ARP_TO=10,PING_TO=24;
-const sim={t:0,paused:false,speed:1,events:[],raf:0,last:0};
+const sim={t:0,paused:false,speed:2,   // ×2 par défaut (roue Réglages → Vitesse)
+  events:[],raf:0,last:0};
 function rt(d){return RT[d.id]||(RT[d.id]={arp:new Map(),pend:new Map(),mac:new Map(),pings:new Map(),http:new Map(),hits:0,last:'idle'});}
 function schedule(dt,fn){sim.events.push({t:sim.t+dt,fn});}
 
@@ -2609,7 +2625,7 @@ function openWin(d){
   const zoomBtns=TYPES[d.type].host?'<button class="wbtn" data-act="moins" type="button" title="Rétrécir la fenêtre">A−</button><button class="wbtn" data-act="plus" type="button" title="Agrandir la fenêtre">A+</button><button class="wbtn wx" data-act="full" type="button" aria-label="Plein écran" title="Plein écran">⛶</button>':'';
   el.innerHTML=`<div class="wbar"><svg class="wic" viewBox="0 0 100 100"><use href="#ic-${d.type}" width="100" height="100"/></svg><div class="wt"><b>${esc(d.name)}</b><span>${esc(winSub(d))}</span></div><button class="wbtn" data-act="frames" type="button" title="Voir les trames de cet appareil">${ICONS.frames}Trames</button>${zoomBtns}<button class="wbtn wx" data-act="min" type="button" aria-label="Replier ou déplier" title="Replier">–</button><button class="wbtn wx" data-act="close" type="button" aria-label="Fermer">×</button></div><div class="wbody"></div>`;
   $('#wins').appendChild(el);
-  const W={d,el,body:el.querySelector('.wbody'),timers:[],app:null};WINS.set(d.id,W);poignees(W);
+  const W={d,el,body:el.querySelector('.wbody'),timers:[],app:null};WINS.set(d.id,W);marquerOuverts();poignees(W);
   el.addEventListener('pointerdown',()=>focusWin(W));
   el.querySelector('[data-act="close"]').onclick=()=>closeWin(W);
   const zb=el.querySelector('[data-act="plus"]');
@@ -2677,7 +2693,7 @@ function plein(W){
   focusWin(W);
 }
 function clearTimers(W){W.timers.forEach(clearInterval);W.timers=[];}
-function closeWin(W){clearTimers(W);(W.osTimers||[]).forEach(clearInterval);W.el.remove();WINS.delete(W.d.id);}
+function closeWin(W){clearTimers(W);(W.osTimers||[]).forEach(clearInterval);W.el.remove();WINS.delete(W.d.id);marquerOuverts();}
 function closeAllWins(){[...WINS.values()].forEach(closeWin);}
 function refreshWins(d){const W=WINS.get(d.id);if(W&&W.refresh)W.refresh();}
 
@@ -4771,7 +4787,7 @@ function buildTopologie(k,routesDe){
    et centrale.json (descripteur de l’atelier).
    ============================================================ */
 EXOS.forEach(x=>{if(x.niv===undefined)x.niv=CLASSES[x.c].lv;});
-const NETSIM_VERSION='1.23.1';
+const NETSIM_VERSION='1.24.0';
 /* Ateliers composés, publiés dans ateliers.json en plus des exercices : plusieurs exercices à la suite (#atelier=<id>),
    et la session libre (#libre) où l'élève crée ses propres documents. */
 var ATELIERS_NS=[
