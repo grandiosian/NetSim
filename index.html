@@ -303,8 +303,10 @@ button{cursor:pointer}
 .hint{display:none!important}
 .props.empty{display:none}
 #app[data-lv="0"] .lv1,#app[data-lv="0"] .lv2,#app[data-lv="1"] .lv2{display:none!important}
-/* Un atelier qui parle des trames affiche le panneau, quel que soit le niveau. */
-#app.trames-requises[data-lv="0"] #frames.lv1{display:block!important}
+/* Barre du bas (voir majBarreTrames) : elle ne montre que ce qui sert, les trames, Mesurer ou l’horloge en pause. */
+.frames.sans-trames .ftoggle,#frames.sans-trames .ffilters,.frames.sans-mesures #bMesures{display:none}
+.frames.sans-trames #clock{padding:0 4px}
+#frames .fhead{display:flex;align-items:center}   /* les fiches d’atelier ont aussi une classe .fhead, en grille */
 #app.arp-requis[data-lv="0"] #frames .chip[data-p="ARP"]{display:inline-flex!important}
 #app[data-lv="0"] .wbtn[data-act="frames"]{display:none}
 .simctl{display:none;align-items:center;gap:10px;flex-wrap:wrap}
@@ -434,7 +436,7 @@ button{cursor:pointer}
 .frames.closed .chip{white-space:nowrap}
 .frames.closed{width:max-content;max-width:calc(100% - 24px)}
 #legend{display:none!important}
-.app:not(.sim) #clock{display:none}
+.app:not(.sim) #clock,.app:not(.sim) #bInstru{display:none}
 #clock{font-size:13px;padding:0 4px 0 10px;min-width:92px;text-align:left}
 .frames:not(.closed) .ftoggle{white-space:nowrap}
 .frames:not(.closed) #clock{margin-left:auto}
@@ -608,7 +610,7 @@ body.traffic .tool,body.traffic .pdev,body.traffic .calc,body.traffic .stepcard,
 .win.resized .wbody{flex:1;overflow:auto}
 .win.resized .os{flex:1;height:auto;min-height:200px}
 /* Plein écran : la fenêtre OS couvre la zone sous la barre du haut ; les poignées et le déplacement sont désactivés. */
-.win.full .wpoi{display:none}
+.win.full .wpoi,.folded>.wpoi{display:none}
 .win.full .wbar{cursor:default}
 .os{position:relative;height:400px;overflow:hidden;color:#fff;isolation:isolate}
 .win-phone .os{height:500px}
@@ -1177,8 +1179,10 @@ table.mt{width:100%;border-collapse:collapse;font-size:12px}
   .pdev svg{width:40px;height:32px}
   .props{position:fixed;top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:58%;z-index:30}
   .props.empty{display:none}
-  .hint{display:none}
+  .hint,.palette>.wpoi,.props>.wpoi{display:none}
+  #exoBox .wpoi-se,#exoBox .wpoi-sw{width:28px;height:28px}
   .exo,.app.sim .exo:not(.moved){left:8px;right:8px;width:auto;bottom:auto;top:150px;max-height:40%}
+  .app.sim .exo:not(.moved){top:8px}   /* la boîte à outils n’est plus là */
   .ctrl{top:auto;bottom:108px;left:8px;right:auto;margin:0}
   .ftxt{display:none}
   .lvl button{padding:6px 7px}
@@ -1186,12 +1190,17 @@ table.mt{width:100%;border-collapse:collapse;font-size:12px}
   .topbar,.tb-gauche,.tb-droite{gap:6px}
   .app.sim .legend{bottom:156px}
   .frames{left:8px;right:8px;bottom:8px}
-  .frames.closed{left:8px;right:auto;transform:none}
-  .fbody{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:52vh}
-  .fdetail{border-left:0;border-top:1px solid var(--line);max-height:24vh}
+  .frames.closed{left:8px;right:auto;transform:none;max-width:calc(100% - 16px)}
+  .frames:not(.closed) .fhead{gap:4px 10px;padding:4px 12px;max-width:none}
+  .frames:not(.closed) .ffilters{order:1;flex:1 1 100%;min-width:0;flex-wrap:nowrap;overflow-x:auto}
+  .frames:not(.closed) .ffilters>*{flex:none}
+  .frames.closed .ffilters{display:none}   /* étroit : l’horloge et Mesurer restent visibles */
+  .fbody{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:40vh}
+  .fdetail{border-left:0;border-top:1px solid var(--line);max-height:20vh}
   .zoom{bottom:60px;right:8px}
   .legend{max-width:calc(100% - 16px);left:8px;bottom:108px}
-  .work.fopen .zoom,.work.fopen .legend{bottom:calc(52vh + 70px)}
+  .work.sans-barre .zoom{bottom:8px}.work.sans-barre .ctrl{bottom:12px}
+  .work.fopen .zoom,.work.fopen .legend{bottom:calc(40vh + 110px)}
   .brand span{display:none}
   .speed input{width:80px}
   .lvl button:not(.on) .lt2{display:none}
@@ -1325,6 +1334,8 @@ table.mt{width:100%;border-collapse:collapse;font-size:12px}
         <output id="zVal">100 %</output>
         <button id="zIn" type="button" aria-label="Zoomer">+</button>
         <button id="zFit" type="button" title="Voir tout le schéma"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button id="bTrames" type="button" title="Trames échangées" aria-label="Afficher les trames échangées"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 7l9 6 9-6"/></svg></button>
+        <button class="lv1" id="bInstru" type="button" title="Mesurer : chronomètre, wattmètre, bilan énergie" aria-label="Afficher les instruments de mesure"><svg class="i" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg></button>
       </div>
     </div>
 
@@ -1339,7 +1350,7 @@ table.mt{width:100%;border-collapse:collapse;font-size:12px}
       <div class="phead" data-fold="propsBox"><span class="pht" id="propsTitle">Propriétés</span><button class="fold" type="button" aria-label="Replier ou déplier"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
       <div class="pscroll" id="props"></div>
     </aside>
-  <section class="frames glass closed lv1" id="frames" aria-label="Trames échangées">
+  <section class="frames glass closed" id="frames" hidden aria-label="Trames échangées">
     <div class="fhead">
       <button class="ftoggle" id="fToggle" type="button"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Trames échangées <span class="fcount" id="fCount">0</span><svg class="i chev" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
       <div class="ffilters">
@@ -2627,16 +2638,19 @@ function poignees(W,fin){
     h.addEventListener('pointerdown',e=>{
       if(e.button!==0||W.full)return;e.preventDefault();e.stopPropagation();if(W.d)focusWin(W);
       const z=W.zoom||1,sx=e.clientX,sy=e.clientY,X0=el.offsetLeft,Y0=el.offsetTop,W0=el.offsetWidth,H0=el.offsetHeight;
-      h.setPointerCapture(e.pointerId);
+      h.setPointerCapture(e.pointerId);if(W.cadre)gesteTaille=true;
+      const P=W.cadre?$('.work').getBoundingClientRect():null;   // un panneau ne sort pas de la zone de travail
       const bouge=ev=>{const dx=(ev.clientX-sx)/z,dy=(ev.clientY-sy)/z;
         let x=X0,y=Y0,w=W0,hh=H0;
-        if(dir.includes('e'))w=Math.max(MIN_W,W0+dx);
-        if(dir.includes('w')){w=Math.max(MIN_W,W0-dx);x=X0+(W0-w);}
-        if(dir.includes('s'))hh=Math.max(MIN_H,H0+dy);
-        if(dir.includes('n')){hh=Math.max(MIN_H,H0-dy);y=Y0+(H0-hh);}
+        if(dir.includes('e'))w=Math.max(MIN_W,P?Math.min(W0+dx,P.width-X0-4):W0+dx);
+        if(dir.includes('w')){w=Math.max(MIN_W,P?Math.min(W0-dx,X0+W0-4):W0-dx);x=X0+(W0-w);}
+        if(dir.includes('s'))hh=Math.max(MIN_H,P?Math.min(H0+dy,P.height-Y0-12):H0+dy);
+        if(dir.includes('n')){hh=Math.max(MIN_H,P?Math.min(H0-dy,Y0+H0-4):H0-dy);y=Y0+(H0-hh);}
+        if(P)el.style.right=el.style.bottom='auto';
         el.style.left=x+'px';el.style.top=y+'px';el.style.width=w+'px';el.style.height=hh+'px';el.style.maxHeight='none';el.classList.add('resized');};
       h.addEventListener('pointermove',bouge);
-      h.addEventListener('pointerup',()=>{h.removeEventListener('pointermove',bouge);if(fin)fin();},{once:true});
+      const fini=()=>{h.removeEventListener('pointermove',bouge);h.removeEventListener('pointerup',fini);h.removeEventListener('pointercancel',fini);if(W.cadre)gesteTaille=false;if(fin)fin();};
+      h.addEventListener('pointerup',fini);h.addEventListener('pointercancel',fini);
     });
   });
 }
@@ -2884,7 +2898,21 @@ function macOwner(m){if(m===BCAST)return 'tous (diffusion)';for(const d of S.dev
    ============================================================ */
 const fFilter={dev:'all',ARP:true,ICMP:true,HTTP:true,DHCP:true,DNS:true,MSG:true,DATA:true};let fSel=null,fQueued=false;
 function queueFrames(){if(fQueued)return;fQueued=true;requestAnimationFrame(()=>{fQueued=false;renderFrames();});}
-function setFramesOpen(o){$('#frames').classList.toggle('closed',!o);$('.work').classList.toggle('fopen',o);}
+function setFramesOpen(o){$('#frames').classList.toggle('closed',!o);majBarreTrames();}
+/* La barre du bas reste cachée tant qu’elle ne sert pas. Elle apparaît quand l’étape en cours (ou une étape déjà passée) parle
+   des trames ou des mesures, quand on l’ouvre soi-même (enveloppe et cadran à côté du zoom, « Trames » d’un appareil, clic sur une
+   enveloppe qui circule) et pendant une pause, pour garder l’horloge qui relance la simulation. */
+function etapesVues(re){const d=S.exo&&exoDef();return !!d&&d.steps.slice(0,(S.exo.cur||0)+1).some(s=>re.test((s.t||'')+' '+(s.h||'')));}
+const RE_TRAMES=/trame|clique sur une enveloppe/i,RE_MESURES=/Mesurer/;
+function majBarreTrames(){
+  const f=$('#frames'),enSim=mode==='sim',voulu=etapesVues(RE_TRAMES);
+  const t=voulu||(lv()>0&&!f.classList.contains('closed')),m=enSim&&lv()>0&&(etapesVues(RE_MESURES)||!$('#mesures').hidden),p=enSim&&sim.paused;
+  if(!t)f.classList.add('closed');
+  f.classList.toggle('sans-trames',!t);f.classList.toggle('sans-mesures',!m);f.hidden=!(t||m||p);
+  const ouvert=!f.classList.contains('closed');
+  $('.work').classList.toggle('fopen',ouvert);$('.work').classList.toggle('sans-barre',f.hidden);
+  $('#bTrames').hidden=t||lv()===0;$('#bInstru').hidden=m;
+}
 /* Assistant : présente chaque fenêtre la première fois, pendant les TP-Découverte (catégorie « premiers »). */
 const ASSIST={
   win:['Ton appareil','C’est la fenêtre de ton appareil. Son écran contient des applications : clique sur Démarrer pour les ouvrir.'],
@@ -2958,7 +2986,7 @@ $('#fToggle').onclick=()=>{const o=$('#frames').classList.contains('closed');set
 $('#fDev').onchange=e=>{fFilter.dev=e.target.value;renderFrames();};
 $$('.chip[data-p]').forEach(b=>b.onclick=()=>{fFilter[b.dataset.p]=!fFilter[b.dataset.p];b.classList.toggle('on',fFilter[b.dataset.p]);renderFrames();});
 /* panneau « Mesurer » (chronomètre, wattmètre, bilan énergie) */
-$('#bMesures').onclick=toggleMesures;$('#mesuresX').onclick=toggleMesures;
+$('#bTrames').onclick=openFrames;$('#bInstru').onclick=toggleMesures;$('#bMesures').onclick=toggleMesures;$('#mesuresX').onclick=toggleMesures;
 $('#mesuresBody').addEventListener('click',e=>{
   const b=e.target.closest('[data-instru]');if(b){choisirInstrument(b.dataset.instru);return;}
   const c=e.target.closest('button[data-ch]');
@@ -2980,9 +3008,9 @@ function setMode(m){
   sel=null;pendingCable=null;cancelAnimationFrame(sim.raf);
   if(m==='sim'){LOG=[];logN=0;fSel=null;sim.t=0;sim.last=0;sim.paused=false;updPause();sim.raf=requestAnimationFrame(loop);S.devices.forEach(d=>{if(d.dhcp&&TYPES[d.type].host){d.ip='';d.gw='';d.dhcpEtat='attente';schedule(.5+.3*(d.id%4),()=>dhcpStart(d,0));}});}
   else $$('#gCables .wire').forEach(w=>{w.classList.remove('busy');w.style.stroke='';});
-  render();renderProps();setHint();fillDevSelect();renderFrames();updMini();majHist();majMesures();
+  render();renderProps();setHint();fillDevSelect();renderFrames();updMini();majHist();majMesures();majBarreTrames();
 }
-function updPause(){updMini();const ck=$('#clock');if(ck){ck.textContent=`t = ${fmt1(sim.t)} s${sim.paused?' · en pause':''}`;ck.classList.toggle('paused',sim.paused);}}
+function updPause(){updMini();majBarreTrames();const ck=$('#clock');if(ck){ck.textContent=`t = ${fmt1(sim.t)} s${sim.paused?' · en pause':''}`;ck.classList.toggle('paused',sim.paused);}}
 /* Barre du haut : pour chaque classe, pastille de classe + code du TP en cours + barres de niveau. */
 function majBarreNiveau(){
   majResume();
@@ -3037,9 +3065,12 @@ function updMini(){const b=$('#cMini');if(!b)return;
   if(mode==='design'){b.innerHTML=ICPLAY;b.title='Lancer la simulation';b.classList.remove('run');}
   else{b.innerHTML=ICPAUSE;b.title='Arrêter la simulation et revenir en conception';b.classList.add('run');}
   b.setAttribute('aria-label',b.title);}
-/* panneaux flottants déplaçables et redimensionnables */
-PREF.pos=PREF.pos||{};
-PREF.box=PREF.box||{};
+/* panneaux flottants déplaçables et redimensionnables. Fenêtre étroite (panneau à côté d’une fiche, téléphone) : la consigne a
+   sa propre place et sa propre taille (PREF.posE, PREF.boxE), pour retrouver celles du grand écran en agrandissant. */
+['pos','box','posE','boxE'].forEach(k=>{PREF[k]=PREF[k]||{};});
+const etroit=()=>innerWidth<=820;
+const posP=()=>etroit()?PREF.posE:PREF.pos,boxP=()=>etroit()?PREF.boxE:PREF.box;
+let gesteTaille=false;   // pendant un redimensionnement, placeColonnes ne remet pas la taille mémorisée
 const DRAG=[];
 /* Outils, consigne et propriétés : ce sont des panneaux du bureau, placés par placeColonnes. */
 const PANNEAUX=['palette','props','exo'];
@@ -3050,6 +3081,17 @@ function placeEl(el,key){
   const w=$('.work').getBoundingClientRect();el.classList.add('moved');el.style.right='auto';el.style.bottom='auto';
   el.style.left=clamp(p.x,4,Math.max(4,w.width-el.offsetWidth-4))+'px';el.style.top=clamp(p.y,4,Math.max(4,w.height-44))+'px';}
 function placeAll(){placeColonnes();DRAG.forEach(([el,k])=>placeEl(el,k));}
+/* Taille et place mémorisées d’un panneau, ramenées dans la fenêtre : ses bords restent toujours attrapables. */
+function placer(el,key,WK){
+  const b=boxP()[key]||{},p=posP()[key],plie=el.classList.contains('folded');
+  if(b.w&&!plie)el.style.width=Math.min(b.w,WK.width-8)+'px';
+  if(b.h&&key!=='palette'&&!plie)el.style.height=b.h+'px';
+  if(!p)return;
+  el.classList.add('moved');el.style.right=el.style.bottom='auto';
+  if(!plie)el.style.maxHeight='none';
+  const x=clamp(p.x,4,Math.max(4,WK.width-el.offsetWidth-4)),y=clamp(p.y,4,Math.max(4,WK.height-(plie?44:Math.min(el.offsetHeight,200)+12)));
+  el.style.left=x+'px';el.style.top=y+'px';el.style.maxHeight=Math.max(120,WK.height-y-12)+'px';
+}
 /* Disposition par défaut sur bureau : outils à gauche, consigne à droite, propriétés au-dessus de la consigne.
    Un panneau déplacé ou redimensionné garde sa position et sa taille (PREF.pos, PREF.box).
    --gl et --gr donnent aux trames et au zoom la place libre entre les colonnes par défaut. */
@@ -3057,20 +3099,14 @@ function placeColonnes(){
   const w=$('.work'),pal=$('#palette'),ex=$('#exoBox'),pr=$('#propsBox');
   const vu=e=>getComputedStyle(e).display!=='none';
   const clr=el=>{el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.width=el.style.height=el.style.maxHeight='';el.classList.remove('moved');};
-  if(innerWidth<=820){[pal,ex,pr].forEach(clr);return;}
-  const WK=w.getBoundingClientRect(),cw=(PREF.box.exo&&PREF.box.exo.w)||340;
+  if(gesteTaille)return;
+  const WK=w.getBoundingClientRect();
+  if(etroit()){[pal,ex,pr].forEach(clr);placer(ex,'exo',WK);return;}
+  const cw=Math.min((PREF.box.exo&&PREF.box.exo.w)||340,WK.width-24);
   const cadre=(el,key,def)=>{
     clr(el);
-    const b=PREF.box[key]||{},p=PREF.pos[key];
-    if(el.classList.contains('folded'))el.style.width=el.style.height=el.style.maxHeight='';
-    else Object.assign(el.style,def);
-    if(b.w&&!el.classList.contains('folded'))el.style.width=b.w+'px';
-    if(b.h&&key!=='palette'&&!el.classList.contains('folded'))el.style.height=b.h+'px';
-    if(p){
-      el.classList.add('moved');el.style.right=el.style.bottom='auto';
-      const x=clamp(p.x,4,Math.max(4,WK.width-el.offsetWidth-4)),y=clamp(p.y,4,Math.max(4,WK.height-44));
-      el.style.left=x+'px';el.style.top=y+'px';el.style.maxHeight=Math.max(120,WK.height-y-12)+'px';
-    }
+    if(!el.classList.contains('folded'))Object.assign(el.style,def);
+    placer(el,key,WK);
   };
   /* Propriétés ouvertes : la consigne prend sa hauteur et les propriétés s’installent dessous, à droite. */
   const empile=vu(pr)&&!PREF.pos.props;
@@ -3082,22 +3118,22 @@ function placeColonnes(){
 }
 function makeDrag(el,handle,key){
   DRAG.push([el,key]);let st=null;
-  handle.addEventListener('pointerdown',e=>{if(innerWidth<=820)return;if(e.pointerType==='mouse'&&e.button!==0)return;if(e.target.closest('button:not(.cmini),input,select,label,a'))return;
+  handle.addEventListener('pointerdown',e=>{if(etroit()&&key!=='exo')return;if(e.pointerType==='mouse'&&e.button!==0)return;if(e.target.closest('button:not(.cmini),input,select,label,a'))return;
     const w=$('.work').getBoundingClientRect(),r=el.getBoundingClientRect();st={dx:e.clientX-r.left,dy:e.clientY-r.top,w,sx:e.clientX,sy:e.clientY,moved:false};try{handle.setPointerCapture(e.pointerId);}catch(_){}});
   handle.addEventListener('pointermove',e=>{if(!st)return;if(!st.moved&&Math.hypot(e.clientX-st.sx,e.clientY-st.sy)<5)return;st.moved=true;
-    PREF.pos[key]={x:e.clientX-st.w.left-st.dx,y:e.clientY-st.w.top-st.dy};placeEl(el,key);});
+    posP()[key]={x:e.clientX-st.w.left-st.dx,y:e.clientY-st.w.top-st.dy};placeEl(el,key);});
   handle.addEventListener('pointerup',()=>{if(st&&st.moved){savePref();el.dataset.dragged='1';setTimeout(()=>delete el.dataset.dragged,0);}st=null;});
-  handle.addEventListener('dblclick',e=>{if(e.target.closest('button,input'))return;delete PREF.pos[key];delete PREF.box[key];savePref();placeEl(el,key);});
+  handle.addEventListener('dblclick',e=>{if(e.target.closest('button,input'))return;delete posP()[key];delete boxP()[key];savePref();placeEl(el,key);});
 }
 makeDrag($('#palette'),$('#palette .phead'),'palette');
 makeDrag($('#propsBox'),$('#propsBox .phead'),'props');
 makeDrag($('#exoBox'),$('#exoBox .phead'),'exo');
 makeDrag($('#legend'),$('#legend'),'legend');
 /* Redimensionnement : la taille et la position sont mémorisées à la fin du geste. */
-const memoriserPanneau=(key,id)=>()=>{const el=$(id);PREF.pos[key]={x:el.offsetLeft,y:el.offsetTop};PREF.box[key]={w:el.offsetWidth,h:el.offsetHeight};savePref();placeColonnes();};
-poignees({el:$('#palette'),min:[164,160],dirs:['e','w']},()=>{$('#palette').style.height='';memoriserPanneau('palette','#palette')();});   // largeur seulement : la hauteur suit le contenu
-poignees({el:$('#propsBox'),min:[260,120]},memoriserPanneau('props','#propsBox'));
-poignees({el:$('#exoBox'),min:[260,160]},memoriserPanneau('exo','#exoBox'));
+const memoriserPanneau=(key,id)=>()=>{const el=$(id);posP()[key]={x:el.offsetLeft,y:el.offsetTop};boxP()[key]={w:el.offsetWidth,h:el.offsetHeight};savePref();placeColonnes();};
+poignees({el:$('#palette'),cadre:1,min:[164,160],dirs:['e','w']},()=>{$('#palette').style.height='';memoriserPanneau('palette','#palette')();});   // largeur seulement : la hauteur suit le contenu
+poignees({el:$('#propsBox'),cadre:1,min:[260,120]},memoriserPanneau('props','#propsBox'));
+poignees({el:$('#exoBox'),cadre:1,min:[260,160]},memoriserPanneau('exo','#exoBox'));
 window.addEventListener('resize',placeAll);
 new ResizeObserver(placeAll).observe($('#palette'));
 new ResizeObserver(placeAll).observe($('#propsBox'));
@@ -3374,7 +3410,7 @@ let instru='';
 const chronoVal=()=>CH.acc+(CH.on?Math.max(0,sim.t-CH.t0):0);
 function chronoAuto(k,t){if(!CH.auto)return;if(k==='start'){CH.acc=0;CH.on=true;CH.t0=t;}else if(CH.on){CH.acc+=sim.t-CH.t0;CH.on=false;rec('chrono',{valeur:Math.round(CH.acc*100)/100});}majMesures();}
 function choisirInstrument(k){instru=k;rec('instrument',{nom:k});if(k==='bilan'){ouvrirBilan();instru='';}majMesures();}
-function toggleMesures(){const b=$('#mesures');b.hidden=!b.hidden;$('#bMesures').classList.toggle('on',!b.hidden);if(!b.hidden){rec('mesurer',{});majMesures();}}
+function toggleMesures(){const b=$('#mesures');b.hidden=!b.hidden;$('#bMesures').classList.toggle('on',!b.hidden);if(!b.hidden){rec('mesurer',{});majMesures();}majBarreTrames();}
 function majMesures(){
   const box=$('#mesuresBody');if(!box||$('#mesures').hidden)return;
   const simOn=mode==='sim';
@@ -3634,7 +3670,7 @@ const EXOS=[
  {k:'e5-7',c:'5e',cat:'services',dur:'30 min',t:'Ma première page web',p:'Demander une page à un serveur avec le navigateur : le modèle client / serveur.',
   steps:[SIM,
    {t:'Ouvre PC 1, puis le navigateur web, et tape `http://192.168.1.10`',c:()=>X.http('PC 1','192.168.1.10',true)},
-   {t:'Recharge la page et clique sur une enveloppe verte pendant qu’elle circule : c’est la page qui voyage.',h:'La simulation se met en pause. Clique sur l’horloge en bas à gauche pour la relancer.',c:()=>X.ev('frame',e=>e.proto==='HTTP')},
+   {t:'Recharge la page et clique sur une enveloppe verte pendant qu’elle circule : c’est la page qui voyage.',h:'La simulation se met en pause. Clique sur l’horloge en bas pour la relancer.',c:()=>X.ev('frame',e=>e.proto==='HTTP')},
    {t:'Essaie maintenant `http://192.168.1.20`',c:()=>X.http(null,'192.168.1.20')},
    {t:'Depuis le smartphone, ouvre la page du club : `http://192.168.1.10`',c:()=>X.http('Smartphone 1','192.168.1.10',true)}],
   q:['Quel appareil est le client ? Lequel est le serveur ?','Pourquoi le serveur 2 refuse-t-il la connexion ?'],verif:'La page du club robotique s’affiche sur PC 1 et sur le smartphone.',
@@ -4182,14 +4218,13 @@ function exoDeFichier(o){const erreurs=[],inconnues=[];
   const {format,version,id,...r}=JSON.parse(JSON.stringify(o));const exo=Object.assign({k:id},r);if(exo.niv===undefined)exo.niv=CLASSES[exo.c].lv;
   return {exo,erreurs,inconnues};}
 /* Panneau Trames affiché pendant l’atelier quand une étape le demande, même au niveau Débutant. */
-function tramesRequises(x){return x.steps.some(s=>/trame|Trame/.test((s.t||'')+' '+(s.h||'')));}
 /* Niveau de la simulation (champs, commandes, trames) : au collège il suit la difficulté de l’atelier ;
    au lycée et dans le supérieur, tous les outils sont là (masque, routes, DNS, messagerie), quelle que soit la difficulté. */
 const simNiveau=(c,niv)=>({'5e':1,'4e':1,'3e':1})[c]?niv:2;
 function loadExo(x,niveau,ratt){
   docFixer(null);   // un atelier ne se range pas dans un document libre
   const avant=S.exo&&S.exo.k===x.k&&!S.exo.constate?S.exo.essai||1:0;   // « Recommencer » : un essai de plus
-  setMode('design');snap();S=blank();S.level=niveau!=null?niveau:simNiveau(x.c,x.niv);if(x.build)x.build(H());else poserDepart(x.depart);const membres=new Map(S.zones.map(z=>[z.id,S.devices.filter(d=>inZone(z,d)).map(d=>({d,x:d.x,y:d.y}))]));$('#app').classList.toggle('trames-requises',tramesRequises(x));arpAffiche=x.steps.some(s=>/ARP/.test((s.t||'')+' '+(s.h||'')));$('#app').classList.toggle('arp-requis',arpAffiche);if(!(x.depart&&x.depart.fixe)){S.devices.forEach(d=>{const p=surGrilleIso(d.x,d.y);d.x=p.x;d.y=p.y;});alignerAppareils();symetriserAutourDesConcentrateurs();espacer();ajusterSalles(membres);}   /* depart.fixe : positions gardées (distances du Wi-Fi) */S.help=x.help!==false;
+  setMode('design');snap();S=blank();S.level=niveau!=null?niveau:simNiveau(x.c,x.niv);if(x.build)x.build(H());else poserDepart(x.depart);const membres=new Map(S.zones.map(z=>[z.id,S.devices.filter(d=>inZone(z,d)).map(d=>({d,x:d.x,y:d.y}))]));arpAffiche=x.steps.some(s=>/ARP/.test((s.t||'')+' '+(s.h||'')));$('#app').classList.toggle('arp-requis',arpAffiche);if(!(x.depart&&x.depart.fixe)){S.devices.forEach(d=>{const p=surGrilleIso(d.x,d.y);d.x=p.x;d.y=p.y;});alignerAppareils();symetriserAutourDesConcentrateurs();espacer();ajusterSalles(membres);}   /* depart.fixe : positions gardées (distances du Wi-Fi) */S.help=x.help!==false;
   S.exo={k:x.k,ratt:!!ratt,c:x.c,cat:x.cat,t:x.t,dur:x.dur,steps:x.steps.map(s=>s.t),q:x.q||[],verif:x.verif,done:[],cur:0,essai:avant+1,ind:[],saut:0};
   EV=[];
   closeParc();$('#exoBox').classList.remove('folded');markProg();if(x.cat==='premiers'&&!debutVu(x.k))setTimeout(startTourDebut,300);
@@ -4415,7 +4450,7 @@ $('#exoNav').addEventListener('click',async e=>{
   else setTimeout(()=>{navEnvoi=false;majNavConsigne();},5000);   // la page reste (rare) : boutons rendus
 });
 function renderExo(flash){
-  majModeAtelier();
+  majModeAtelier();majBarreTrames();
   const B=$('#exoBox');if(!B)return;const x=S.exo;
   B.hidden=false;
   majNavConsigne();if(window.centraleNavExo)centraleNavExo(x&&x.k);   // autre exercice ouvert : la Centrale recalcule la suite
@@ -4736,7 +4771,7 @@ function buildTopologie(k,routesDe){
    et centrale.json (descripteur de l’atelier).
    ============================================================ */
 EXOS.forEach(x=>{if(x.niv===undefined)x.niv=CLASSES[x.c].lv;});
-const NETSIM_VERSION='1.23.0';
+const NETSIM_VERSION='1.23.1';
 /* Ateliers composés, publiés dans ateliers.json en plus des exercices : plusieurs exercices à la suite (#atelier=<id>),
    et la session libre (#libre) où l'élève crée ses propres documents. */
 var ATELIERS_NS=[

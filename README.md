@@ -12,7 +12,8 @@ Aucune installation : une seule page HTML (`index.html`). Le travail de chaque �
 - **Simuler** : chaque appareil ouvre son écran (bureau, invite de commandes avec `ping`, `ipconfig`, `tracert`, `arp`, `route`, `nslookup`, `imprimer`), un navigateur web, un serveur web modifiable, une messagerie et une file d’impression.
 - **Filtrer** : chaque routeur a un pare-feu (politique par défaut, règles lues dans l’ordre par service, source et destination). Seules les demandes sont filtrées : les réponses passent, comme sur un pare-feu à états.
 - **Mesurer** (4ème et au-delà) : chaque liaison a un type (Ethernet 100 Mbit/s ou 1 Gbit/s, Wi-Fi, CPL, fibre, 4G, 5G) et des débits montant et descendant. Applications **Envoyer un fichier** (la durée dépend de la taille et de la liaison la plus lente) et **Test de débit** (latence, débits). Bouton **Mesurer** en simulation : **chronomètre**, **wattmètre** (puissance, énergie avec un temps accéléré), **mètre** (longueur de câble par salle), **analyseur Wi-Fi** (signal en dBm, qui baisse avec la distance et les murs des salles ; le débit Wi-Fi baisse avec lui) et **bilan énergie** (kWh, euros et CO₂ de deux scénarios sur un an). Les valeurs sont des ordres de grandeur, pas des mesures réelles.
-- **Voir les données circuler** : enveloppes animées sur les câbles, tiroir « Trames échangées » avec le détail de l’encapsulation (Ethernet, IP, TCP, HTTP).
+- **Voir les données circuler** : enveloppes animées sur les câbles, tiroir « Trames échangées » avec le détail de l’encapsulation (Ethernet, IP, TCP, HTTP). La barre du bas ne s’affiche que quand l’étape en a besoin ; sinon, les icônes enveloppe et cadran à côté du zoom ouvrent les trames et les mesures.
+- **Fenêtre étroite** : la consigne se déplace et se redimensionne aussi dans une petite fenêtre (panneau à côté d’une fiche) ; sa taille y est retenue à part de celle du grand écran.
 
 ## Classes et niveaux de difficulté
 
