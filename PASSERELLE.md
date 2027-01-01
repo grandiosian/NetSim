@@ -153,6 +153,7 @@ Envoyée à la Centrale par `Centrale.progression(id, NetSim.progression(id))` :
 | `best` | `faites` | Meilleur nombre d’étapes validées, jamais diminué. |
 | `n` | `total` | Nombre d’étapes de l’exercice. |
 | `done` | `statut: "termine"` | Sinon `"commence"`. |
+| `et` | `etapes` | État de chaque étape, meilleur essai : `r` réussie, `p` passée, `a` réussie après coup, `d` déclarée par l’élève (pas vérifiable), `o` validée d’office, vide pas faite. Une étape passée est revérifiée tant que l’exercice est ouvert. |
 | `__seen` | clé de données `decouvertes` | Types d’actions déjà faites ; l’aide « Comment faire » se réduit d’autant. |
 
 ### Les compétences

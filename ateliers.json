@@ -2,7 +2,7 @@
   "format": "catalogue.ateliers",
   "version": 1,
   "app": "netsim",
-  "app_version": "1.24.0",
+  "app_version": "1.25.0",
   "referentiel": "technologie-c4-2024",
   "ateliers": [
     {

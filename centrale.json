@@ -6,7 +6,7 @@
   "atelier": {
     "app": "netsim",
     "nom": "NetSim",
-    "version": "1.24.0",
+    "version": "1.25.0",
     "description": "Simulateur de réseau inspiré de Filius : câblage, adresses IP, routeurs, pare-feu, trames animées et 59 ateliers guidés, du collège (5e, 4e, 3e) au lycée et au supérieur (Bac+1, Bac+2).",
     "url": "https://grandiosian.github.io/NetSim/",
     "urls_secours": [],
@@ -1581,6 +1581,7 @@
       "faites": "meilleur nombre d’étapes validées",
       "total": "nombre d’étapes de l’exercice",
       "statut": "commence | termine",
+      "etapes": "état de chaque étape [{t, e}] : r réussie, p passée, a réussie après coup, d déclarée par l’élève, o validée d’office, vide pas faite",
       "constats": "seulement à la fin d’un exercice (une fois) : une ligne par capacité de l’exercice, voir competences"
     },
     "champs_non_utilises": [
@@ -1837,6 +1838,27 @@
             "commence",
             "termine"
           ]
+        },
+        "etapes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "t": {
+                "type": "string"
+              },
+              "e": {
+                "enum": [
+                  "r",
+                  "a",
+                  "d",
+                  "p",
+                  "o",
+                  ""
+                ]
+              }
+            }
+          }
         }
       }
     },

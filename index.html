@@ -233,6 +233,7 @@ button{cursor:pointer}
 .jtrait i{display:block;height:100%;background:var(--ok);transition:width .3s}
 .jpt{position:relative;z-index:1;width:24px;height:24px;box-sizing:border-box;border-radius:6px;border:2px solid var(--line);background:var(--surface);color:var(--ink-3);display:grid;place-items:center;font-size:11px;font-weight:700}
 .jpt.d{background:var(--ok);border-color:var(--ok);color:#fff}
+.jpt.d.p{background:var(--surface);border-style:dashed;border-color:var(--ink-3);color:var(--ink-3)}
 .jpt.c{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
 .stepcard{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--accent-soft) 70%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
 .stepcard.done{background:color-mix(in srgb,var(--ok) 12%,transparent);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
@@ -252,6 +253,7 @@ button{cursor:pointer}
 .steps.ro{gap:6px}.steps.ro li{font-size:12.5px;line-height:1.4;display:flex;gap:6px}
 .steps.ro li::before{content:counter(st);flex:none;width:18px;height:18px;border-radius:50%;background:var(--surface-2);font-family:var(--f-mono);font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;color:var(--ink-2)}
 .steps.ro li.ok::before{content:"✓";background:var(--ok);color:#fff}
+.steps.ro li.saut::before{content:"–";background:var(--surface-2);color:var(--ink-3)}
 .steps.ro li.now::before{background:var(--accent);color:var(--on-accent)}
 .steps.ro li.ok span{color:var(--ink-3)}
 .steps.ro span::before{content:none}
@@ -4241,16 +4243,27 @@ function loadExo(x,niveau,ratt){
   docFixer(null);   // un atelier ne se range pas dans un document libre
   const avant=S.exo&&S.exo.k===x.k&&!S.exo.constate?S.exo.essai||1:0;   // « Recommencer » : un essai de plus
   setMode('design');snap();S=blank();S.level=niveau!=null?niveau:simNiveau(x.c,x.niv);if(x.build)x.build(H());else poserDepart(x.depart);const membres=new Map(S.zones.map(z=>[z.id,S.devices.filter(d=>inZone(z,d)).map(d=>({d,x:d.x,y:d.y}))]));arpAffiche=x.steps.some(s=>/ARP/.test((s.t||'')+' '+(s.h||'')));$('#app').classList.toggle('arp-requis',arpAffiche);if(!(x.depart&&x.depart.fixe)){S.devices.forEach(d=>{const p=surGrilleIso(d.x,d.y);d.x=p.x;d.y=p.y;});alignerAppareils();symetriserAutourDesConcentrateurs();espacer();ajusterSalles(membres);}   /* depart.fixe : positions gardées (distances du Wi-Fi) */S.help=x.help!==false;
-  S.exo={k:x.k,ratt:!!ratt,c:x.c,cat:x.cat,t:x.t,dur:x.dur,steps:x.steps.map(s=>s.t),q:x.q||[],verif:x.verif,done:[],cur:0,essai:avant+1,ind:[],saut:0};
+  S.exo={k:x.k,ratt:!!ratt,c:x.c,cat:x.cat,t:x.t,dur:x.dur,steps:x.steps.map(s=>s.t),q:x.q||[],verif:x.verif,done:[],et:[],cur:0,essai:avant+1,ind:[],saut:0};
   EV=[];
   closeParc();$('#exoBox').classList.remove('folded');markProg();if(x.cat==='premiers'&&!debutVu(x.k))setTimeout(startTourDebut,300);
   sel=null;$('#helpChk').checked=S.help;syncLevel();render();renderProps();save();fitView();
 }
+/* État de chaque étape (S.exo.et, meilleur essai dans PROG[k].et, envoyé à la Centrale par NetSim.progression) :
+   r réussie, a réussie après coup (passée, puis réussie), d déclarée par l'élève (NetSim ne sait pas la vérifier), p passée, o validée d'office, '' pas faite. */
+function etatsEtapes(x,def){
+  if(!Array.isArray(x.et))x.et=def.steps.slice(0,x.cur||0).map((st,i)=>(x.done||[])[i]?'r':etapeAuto(st)?'p':'d');   // exercice commencé avant la version 1.25
+  return x.et;}
+const numEtape=(def,i)=>def.steps.slice(0,i).filter(st=>!(MODE_AT&&st.ha)).length+1;
+/* Meilleur état d'une étape entre l'ancien et le nouvel essai (même règle dans la Centrale : fusionner_etapes) */
+const mieuxEtape=(a,b)=>!a?b||'':!b||a==='r'||a==='a'?a:a==='p'&&b==='r'?'a':({a:4,r:4,d:3,p:2,o:1})[b]>({d:3,p:2,o:1})[a]?b:a;
 function checkExo(){
   const x=S.exo,def=exoDef();if(!x||!def)return;x.cur=x.cur||0;x.done=x.done||[];
   let adv=0,vrai=0;   // vrai : étapes réussies par l'élève (pas celles validées d'office en mode atelier)
-  while(x.cur<def.steps.length){const st=def.steps[x.cur],auto=!!(MODE_AT&&st.ha);let ok=false;try{ok=auto||etapeOk(st);}catch(_){ok=false;}if(!ok)break;x.done[x.cur]=true;x.cur++;adv++;if(!auto)vrai++;}
-  const num=def.steps.slice(0,x.cur).filter(st=>!(MODE_AT&&st.ha)).length+1;   // numéro affiché de l'étape suivante
+  const et=etatsEtapes(x,def),apres=[];
+  def.steps.slice(0,x.cur).forEach((st,i)=>{if(et[i]!=='p')return;let ok=false;try{ok=etapeOk(st);}catch(_){}if(ok){et[i]='a';x.done[i]=true;apres.push(numEtape(def,i));}});   // étape passée, réussie depuis
+  while(x.cur<def.steps.length){const st=def.steps[x.cur],auto=!!(MODE_AT&&st.ha);let ok=false;try{ok=auto||etapeOk(st);}catch(_){ok=false;}if(!ok)break;x.done[x.cur]=true;et[x.cur]=auto?'o':'r';x.cur++;adv++;if(!auto)vrai++;}
+  const num=numEtape(def,x.cur);   // numéro affiché de l'étape suivante
+  if(!adv&&apres.length){persist();markProg();renderExo();toast(`Étape ${apres.join(', ')} réussie après coup ✓`);}
   if(adv){persist();markProg();renderExo(true);if(vrai)toast(x.cur>=def.steps.length?'Atelier terminé ! Réponds maintenant aux questions.':`Étape réussie ✓ Passe à l’étape ${num}.`);}
 }
 const fmtStep=t=>esc(t).replace(/`([^`]+)`/g,'<code>$1</code>');
@@ -4262,7 +4275,7 @@ const fmtStep=t=>esc(t).replace(/`([^`]+)`/g,'<code>$1</code>');
 let PROG={};try{PROG=JSON.parse(localStorage.getItem('netsim-progress')||'{}')||{};}catch(_){}
 function saveProg(){try{localStorage.setItem('netsim-progress',JSON.stringify(PROG));}catch(_){}}
 const pk=x=>(x.ratt?'ratt-':'')+x.k;
-function markProg(){if(typeof majBarreNiveau==='function')majBarreNiveau();const x=S.exo,def=exoDef();if(!x||!def)return;const p=PROG[pk(x)]||{};p.n=def.steps.length;p.best=Math.max(p.best||0,x.cur||0);p.started=true;if((x.cur||0)>=def.steps.length)p.done=true;PROG[pk(x)]=p;
+function markProg(){if(typeof majBarreNiveau==='function')majBarreNiveau();const x=S.exo,def=exoDef();if(!x||!def)return;const p=PROG[pk(x)]||{};p.n=def.steps.length;p.best=Math.max(p.best||0,x.cur||0);p.started=true;if((x.cur||0)>=def.steps.length)p.done=true;{const et=etatsEtapes(x,def),av=p.et||[];p.et=def.steps.map((_,i)=>mieuxEtape(av[i],i<(x.cur||0)?et[i]:''));}PROG[pk(x)]=p;
   const seen=new Set(PROG.__seen||[]);for(let i=0;i<Math.min(x.cur||0,def.steps.length);i++)typesOf(def.steps[i].t).forEach(t=>seen.add(t));PROG.__seen=[...seen];saveProg();if(window.centraleProgres&&!x.ratt)window.centraleProgres(x.k);}
 const FAILTXT={
  timeout:'aucune réponse. Personne n’a peut-être cette adresse, l’appareil n’est pas relié, ou il est dans un autre réseau sans passerelle.',
@@ -4476,8 +4489,9 @@ function renderExo(flash){
   /* Mode atelier : les étapes validées d'office (ha, menu du logo) ne s'affichent pas et la numérotation repart de 1 */
   const V=x.steps.map((_,i)=>i).filter(i=>!(MODE_AT&&def&&def.steps[i]&&def.steps[i].ha)),nV=V.length,cV=V.filter(i=>i<cur).length;
   const head=`<div class="exh k${x.c[0]} nv${def?def.niv:0}"><div class="exhtop">${pas(x.c)}${barres(def?def.niv:0)}<span class="exhst">Atelier en cours</span></div>${seqHTML(x.k)}<h3>${esc(x.t)}</h3>${def&&cur===0?`<p class="small muted" style="margin:4px 0 0">${esc(def.p)}</p>`:''}</div>`;
+  const et=def?etatsEtapes(x,def):[],passee=i=>i<cur&&et[i]==='p',aRefaire=V.map((i,j)=>passee(i)?j+1:0).filter(Boolean);
   const pct=nV>1?Math.min(cV,nV-1)/(nV-1)*100:0;
-  const prog=`<div class="prog"><div class="ptxt">${cur>=n?'Toutes les étapes sont faites':`Étape <b>${cV+1}</b> sur ${nV}`}</div><div class="jalons"><span class="jtrait"><i style="width:${pct}%"></i></span>${V.map((i,j)=>`<span class="jpt ${i<cur?'d':i===cur?'c':''}" title="Étape ${j+1}">${i<cur?'✓':i===cur?j+1:CADENAS_PETIT}</span>`).join('')}</div></div>`;
+  const prog=`<div class="prog"><div class="ptxt">${cur>=n?(aRefaire.length?`Étapes réussies : <b>${nV-aRefaire.length}</b> sur ${nV}`:'Toutes les étapes sont faites'):`Étape <b>${cV+1}</b> sur ${nV}`}</div><div class="jalons"><span class="jtrait"><i style="width:${pct}%"></i></span>${V.map((i,j)=>`<span class="jpt ${i<cur?(passee(i)?'d p':'d'):i===cur?'c':''}" title="Étape ${j+1}${passee(i)?' : passée, tu peux encore la réussir':''}">${i<cur?(passee(i)?'–':'✓'):i===cur?j+1:CADENAS_PETIT}</span>`).join('')}</div></div>`;
   let body='';
   if(!def){body=`<ol class="steps">${x.steps.map((st,i)=>`<li><label><input type="checkbox" data-step="${i}"${done[i]?' checked':''}><span>${fmtStep(st)}</span></label></li>`).join('')}</ol>`;}
   else if(cur<n){const st=def.steps[cur];
@@ -4486,9 +4500,9 @@ ${guideBlock(def,cur)}
 ${lastFailHTML()}
 ${verifInconnueHTML(st)||(etapeAuto(st)?'':'<div class="sstat">Quand c’est fait, passe à l’étape suivante.</div>')}
 <div class="row" style="gap:6px"><button class="btn small${etapeAuto(st)?'':' primary'}" data-act="next" type="button" style="flex:1">${etapeAuto(st)?'Passer cette étape':'J’ai terminé, étape suivante'}</button><button class="btn small" data-act="exoclose" type="button" style="flex:1">Quitter l’atelier</button></div>`;}
-  else body=`<div class="stepcard done${flash?' flash':''}"><span class="snum">✓</span><div class="stxt"><b>Atelier terminé !</b><br>${fmtStep(x.verif)}</div></div>${def&&!MODE_AT?bullesTP(def):''}`;
+  else body=`<div class="stepcard done${flash?' flash':''}"><span class="snum">✓</span><div class="stxt"><b>Atelier terminé !</b><br>${fmtStep(x.verif)}</div></div>${aRefaire.length?`<div class="sstat"><b>${aRefaire.length>1?'Étapes passées : tu peux encore les réussir.':'Étape passée : tu peux encore la réussir.'}</b><ol class="steps ro">${V.map((i,j)=>passee(i)?`<li class="saut"><span>${fmtStep(`Étape ${j+1} : ${MODE_AT&&MODE_AT.titre&&def.steps[i].ta?def.steps[i].ta:def.steps[i].t}`)}</span></li>`:'').join('')}</ol></div>`:''}${def&&!MODE_AT?bullesTP(def):''}`;
   const qs=x.q&&x.q.length?`<details class="sec"${cur>=n?' open':''}><summary>Questions (${x.q.length})</summary><div class="secb"><ul class="qs">${x.q.map(q=>`<li>${fmtStep(q)}</li>`).join('')}</ul></div></details>`:'';
-  const all=def?`<details class="sec"><summary>Toutes les étapes</summary><div class="secb"><ol class="steps ro">${V.map(i=>`<li class="${i<cur?'ok':i===cur?'now':''}"><span>${fmtStep(MODE_AT&&MODE_AT.titre&&def.steps[i].ta?def.steps[i].ta:x.steps[i])}</span></li>`).join('')}</ol></div></details>`:'';
+  const all=def?`<details class="sec"><summary>Toutes les étapes</summary><div class="secb"><ol class="steps ro">${V.map(i=>`<li class="${i<cur?(passee(i)?'ok saut':'ok'):i===cur?'now':''}"><span>${fmtStep(MODE_AT&&MODE_AT.titre&&def.steps[i].ta?def.steps[i].ta:x.steps[i])}</span></li>`).join('')}</ol></div></details>`:'';
   /* La Centrale navigue (pied de la consigne) : pas de second bouton « suivant » ni « retour » dans la consigne. */
   const nx=def&&cur>=n?prochainExo(def):null,navS=!!(NAV_C&&NAV_C.suivant);
   const pied=def&&cur>=n
@@ -4504,7 +4518,7 @@ $('#exo').addEventListener('click',e=>{
   const go=e.target.closest('[data-go-exo]');if(go){const d=EXOS.find(q=>q.k===go.dataset.goExo);if(d&&(regleAtelier('bibliotheque')||(MODE_AT.exos||[]).includes(d.k)))loadExo(d);return;}
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='exoclose'){snap();const nomAtelier=S.exo&&S.exo.t;delete S.exo;docCreer(nomAtelier||'Nouveau document');renderExo();save();toast('Atelier quitté. Annuler (Ctrl + Z) pour y revenir.');openParc();}
-  if(a==='next'&&S.exo){const d=exoDef(),st=d&&d.steps[S.exo.cur||0];if(etapeAuto(st))S.exo.saut=(S.exo.saut||0)+1;S.exo.cur=(S.exo.cur||0)+1;persist();markProg();renderExo(true);checkSoon();}
+  if(a==='next'&&S.exo){const d=exoDef(),st=d&&d.steps[S.exo.cur||0];if(st)etatsEtapes(S.exo,d)[S.exo.cur||0]=etapeAuto(st)?'p':'d';if(etapeAuto(st))S.exo.saut=(S.exo.saut||0)+1;S.exo.cur=(S.exo.cur||0)+1;persist();markProg();renderExo(true);checkSoon();}
   if(a==='restart'){const d=exoDef();if(d)loadExo(d);else{S.exo.cur=0;S.exo.done=[];renderExo();save();}}
   if(a==='suivant'){const nx=prochainExo(exoDef());if(nx){loadExo(nx);if(MODE_AT){oublierHist();checkExo();}}else openParc();}
   if(a==='portail')retourPortail();
@@ -4787,7 +4801,7 @@ function buildTopologie(k,routesDe){
    et centrale.json (descripteur de l’atelier).
    ============================================================ */
 EXOS.forEach(x=>{if(x.niv===undefined)x.niv=CLASSES[x.c].lv;});
-const NETSIM_VERSION='1.24.0';
+const NETSIM_VERSION='1.25.0';
 /* Ateliers composés, publiés dans ateliers.json en plus des exercices : plusieurs exercices à la suite (#atelier=<id>),
    et la session libre (#libre) où l'élève crée ses propres documents. */
 var ATELIERS_NS=[
@@ -4859,7 +4873,7 @@ window.NetSim=Object.freeze({
   /** Catalogue détaillé des exercices. */
   catalogue:()=>EXOS.map(x=>({id:x.k,classe:x.c,niveau:CLASSES[x.c].lv,categorie:x.cat,categorie_titre:catName(x.c,x.cat),titre:x.t,resume:x.p,duree:x.dur,etapes:x.steps.length,etapes_auto:x.steps.filter(etapeAuto).length,questions:x.q||[],alertes:x.help!==false})),
   /** Progression d’un exercice au format de la Centrale, ou null. */
-  progression:k=>{const p=PROG[k],def=EXOS.find(e=>e.k===k);if(!p||!def)return null;return {titre:def.t,faites:Math.min(p.best||0,def.steps.length),total:def.steps.length,statut:p.done?'termine':'commence'};},
+  progression:k=>{const p=PROG[k],def=EXOS.find(e=>e.k===k);if(!p||!def)return null;return {titre:def.t,faites:Math.min(p.best||0,def.steps.length),total:def.steps.length,statut:p.done?'termine':'commence',...(p.et?{etapes:def.steps.map((st,i)=>({t:String(st.ta||st.t).replace(/`/g,''),e:p.et[i]||''}))}:{})};},
   /** Constats de compétences de l’exercice en cours s’il vient d’être terminé (une seule fois), sinon []. */
   constats:k=>{const x=S.exo,def=EXOS.find(e=>e.k===k);if(!x||x.k!==k||!def||(x.cur||0)<def.steps.length||x.constate)return [];
     x.constate=true;const ind=(x.ind||[]).length,saut=x.saut||0,auto=def.steps.filter(etapeAuto).length;
